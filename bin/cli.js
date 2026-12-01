@@ -121,7 +121,7 @@ function parseLanguageSelection(input) {
 }
 
 async function askActivationEvents(rl) {
-  if (process.stdin.isTTY) {
+  if (process.stdin.isTTY && typeof process.stdin.setRawMode === "function") {
     return askActivationEventsWithCheckbox(rl);
   }
 
@@ -147,7 +147,7 @@ async function askActivationEvents(rl) {
 function renderCheckboxState(cursorIndex, selectedIds, message = "") {
   const lines = [
     "Select activationEvents",
-    "Use Up/Down to move, Space to toggle, Enter to confirm.",
+    "Use Up/Down to move, Space to toggle, 'a' to toggle all, Enter to confirm.",
     "",
     ...LANGUAGE_OPTIONS.map((option, index) => {
       const cursor = index === cursorIndex ? ">" : " ";
@@ -177,11 +177,21 @@ async function askActivationEventsWithCheckbox(rl) {
     let message = "";
 
     function cleanup() {
-      process.stdin.setRawMode(false);
+      process.stdout.write("\x1B[?25h"); // Restore cursor visibility
+      if (typeof process.stdin.setRawMode === "function") {
+        process.stdin.setRawMode(false);
+      }
       process.stdin.off("keypress", handleKeypress);
+      process.off("SIGINT", handleSigint);
       if (typeof rl.resume === "function") {
         rl.resume();
       }
+    }
+
+    function handleSigint() {
+      cleanup();
+      process.stdout.write("\n");
+      process.exit(130);
     }
 
     function render() {
@@ -208,9 +218,10 @@ async function askActivationEventsWithCheckbox(rl) {
     }
 
     function handleKeypress(_, key) {
+      if (!key) return; // Prevent TypeError if key is undefined
       message = "";
 
-      if (key.ctrl && key.name === "c") {
+      if (key.ctrl && (key.name === "c" || key.name === "d")) {
         cleanup();
         process.stdout.write("\n");
         process.exit(130);
@@ -236,6 +247,16 @@ async function askActivationEventsWithCheckbox(rl) {
         return;
       }
 
+      if (key.name === "a") {
+        if (selectedIds.length === LANGUAGE_OPTIONS.length) {
+          selectedIds = [];
+        } else {
+          selectedIds = LANGUAGE_OPTIONS.map((option) => option.id);
+        }
+        render();
+        return;
+      }
+
       if (key.name === "return" || key.name === "enter") {
         if (selectedIds.length === 0) {
           message = "Choose at least one language.";
@@ -253,8 +274,9 @@ async function askActivationEventsWithCheckbox(rl) {
     process.stdin.setRawMode(true);
     process.stdin.resume();
     process.stdin.on("keypress", handleKeypress);
+    process.on("SIGINT", handleSigint);
 
-    process.stdout.write("\n");
+    process.stdout.write("\x1B[?25l\n"); // Hide cursor during selection
     render();
   });
 }
@@ -445,6 +467,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .DS_Store
+src/docs/docs.json
+src/docs/docs.min.json
 `;
 }
 

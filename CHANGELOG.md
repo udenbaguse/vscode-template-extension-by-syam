@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Added `a` keyboard shortcut in the CLI language selector to toggle all languages at once.
+- Added optional `"language"` field support per hover doc entry and automatic codeblock syntax highlighting matching the active editor language.
+
+### Changed
+- Deobfuscated `scripts/merge-docs.js` and `scripts/minify-docs.js` for readability and maintainability.
+- Updated `hoverProvider.js` codeblock heading from `### Contoh` to `### Example` and updated `README.md`.
+- Added `src/docs/docs.json` and `src/docs/docs.min.json` to `.gitignore` and generated `.gitignore` templates.
+
+### Fixed
+- Fixed `handleKeypress` crash in `bin/cli.js` when `key` is `undefined`, added `setRawMode` capability check, `SIGINT`/`Ctrl+D` handling, and cursor visibility cleanup.
+- Fixed `merge-docs.js` and `docsLoader.js` to ignore `docs.min.json` so deleted hover entries are not resurrected on subsequent builds.
+- Fixed prototype lookup bug in `hoverProvider.js` (e.g., hovering `toString` or `constructor` showing `## undefined`) and switched `docsLoader.js` to null-prototype objects.
+- Fixed template literal `${...}` detection, multi-language comment handling (Python `#`, HTML/Markdown `<!-- -->`), and added `MAX_SCAN_CHARS` scan bound for large files in `hoverProvider.js`.
+
 ## [1.1.1] - 2026-05-24
 
 ### Fixed

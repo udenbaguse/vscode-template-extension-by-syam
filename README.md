@@ -20,7 +20,7 @@ license (MIT):
 repositoryUrl (optional, press Enter to skip):
 ```
 
-After that, the CLI opens an activation events checkbox. Use the arrow keys to move, Space to toggle a language, and Enter to confirm.
+After that, the CLI opens an activation events checkbox. Use the arrow keys (or `j`/`k`) to move, `Space` to toggle a language, `a` to toggle all languages, and `Enter` to confirm.
 
 ## Generated Files
 
@@ -71,10 +71,12 @@ Add or edit JSON files inside `src/docs`.
 }
 ```
 
-The key, such as `keyword`, is the editor text that triggers the hover.
+The key, such as `keyword`, is the editor text that triggers the hover. You can also add an optional `"language"` field on an entry to override the codeblock syntax highlighting language (otherwise it defaults to the active editor language).
 
-## Validation
+## Validation & Build
 
 ```bash
 npm run check
+npm run compile
+npm run package
 ```
