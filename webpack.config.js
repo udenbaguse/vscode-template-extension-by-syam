@@ -1,5 +1,23 @@
+const fs = require("fs");
 const path = require("path");
-const CopyWebpackPlugin = require("copy-webpack-plugin");
+
+class CopyDocsPlugin {
+  apply(compiler) {
+    compiler.hooks.afterEmit.tap("CopyDocsPlugin", (compilation) => {
+      const sourcePath = path.resolve(__dirname, "src/docs/docs.min.json");
+      const outputDir =
+        compilation.outputOptions.path || path.resolve(__dirname, "out");
+      const targetPath = path.join(outputDir, "docs", "docs.json");
+
+      if (!fs.existsSync(sourcePath)) {
+        throw new Error(`Minified docs not found: ${sourcePath}`);
+      }
+
+      fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+      fs.copyFileSync(sourcePath, targetPath);
+    });
+  }
+}
 
 module.exports = {
   mode: "production",
@@ -8,7 +26,9 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, "out"),
     filename: "extension.js",
-    libraryTarget: "commonjs2",
+    library: {
+      type: "commonjs2",
+    },
     clean: true,
   },
   externals: {
@@ -17,14 +37,5 @@ module.exports = {
   resolve: {
     extensions: [".js"],
   },
-  plugins: [
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: "src/docs/docs.min.json",
-          to: "docs/docs.json",
-        },
-      ],
-    }),
-  ],
+  plugins: [new CopyDocsPlugin()],
 };

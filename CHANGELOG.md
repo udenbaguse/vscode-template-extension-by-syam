@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Deobfuscated `scripts/merge-docs.js` and `scripts/minify-docs.js` for readability and maintainability.
+- Replaced `copy-webpack-plugin` with a built-in `CopyDocsPlugin` in `webpack.config.js`, removed unused `esbuild`, and switched `npm run package` to invoke `@vscode/vsce` on demand via `npx` so `npm install` stays free of deprecation warnings and audit vulnerabilities.
 - Updated `hoverProvider.js` codeblock heading from `### Contoh` to `### Example` and updated `README.md`.
 - Added `src/docs/docs.json` and `src/docs/docs.min.json` to `.gitignore` and generated `.gitignore` templates.
 

@@ -54,7 +54,7 @@ The generated `package.json` includes:
 - `activationEvents` from the selected checkbox languages.
 - `main` set to `./out/extension.js`.
 - `check`, `test`, `merge-docs`, `minify-docs`, `compile`, and `package` scripts.
-- `@types/vscode`, `@vscode/vsce`, `copy-webpack-plugin`, `esbuild`, `webpack`, and `webpack-cli` as development dependencies.
+- `@types/vscode`, `webpack`, and `webpack-cli` as development dependencies (`npm run package` runs `@vscode/vsce` on demand via `npx`).
 
 ## Hover Data
 
